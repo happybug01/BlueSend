@@ -11,16 +11,15 @@ class _AndroidChannel implements ByteChannel {
   _AndroidChannel(this._connection);
 
   @override
-  Stream<Uint8List> get input => _connection.input;
+  Stream<Uint8List> get input => _connection.input ?? const Stream.empty();
 
   @override
   Future<void> add(List<int> data) async {
-    _connection.output.add(data);
-    await _connection.output.flush();
+    _connection.output.add(Uint8List.fromList(data));
   }
 
   @override
-  Future<void> flush() => _connection.output.flush();
+  Future<void> flush() => _connection.output.allSent;
 
   @override
   Future<void> close() => _connection.finish();
@@ -38,8 +37,6 @@ class _AndroidConnection extends PeerConnection {
 }
 
 class AndroidBluetoothTransport implements Transport {
-  bts.BluetoothServerSocket? _server;
-
   @override
   String get name => 'Android RFCOMM';
 
@@ -56,9 +53,12 @@ class AndroidBluetoothTransport implements Transport {
   }
 
   @override
-  Future<List<PeerDevice>> discover({Duration timeout = const Duration(seconds: 12)}) async {
+  Future<List<PeerDevice>> discover({
+    Duration timeout = const Duration(seconds: 12),
+  }) async {
     final results = <String, PeerDevice>{};
-    for (final device in await bts.FlutterBluetoothSerial.instance.getBondedDevices()) {
+    for (final device
+        in await bts.FlutterBluetoothSerial.instance.getBondedDevices()) {
       results[device.address] = PeerDevice(
         address: device.address,
         name: device.name ?? device.address,
@@ -66,16 +66,16 @@ class AndroidBluetoothTransport implements Transport {
         bonded: true,
       );
     }
-    final subscription = bts.FlutterBluetoothSerial.instance.startDiscovery().listen(
-      (result) {
-        final device = result.device;
-        results[device.address] = PeerDevice(
-          address: device.address,
-          name: device.name ?? device.address,
-          rssi: result.rssi,
-        );
-      },
-    );
+    final subscription = bts.FlutterBluetoothSerial.instance
+        .startDiscovery()
+        .listen((result) {
+      final device = result.device;
+      results[device.address] = PeerDevice(
+        address: device.address,
+        name: device.name ?? device.address,
+        rssi: result.rssi,
+      );
+    });
     await Future<void>.delayed(timeout);
     await subscription.cancel();
     await bts.FlutterBluetoothSerial.instance.cancelDiscovery();
@@ -89,18 +89,12 @@ class AndroidBluetoothTransport implements Transport {
   }
 
   @override
-  Future<void> startServer(ServerCallbacks callbacks) async {
-    _server = await bts.BluetoothServerSocket.create();
-    _server?.onAccept().listen((connection) {
-      callbacks.onConnection(
-        _AndroidConnection(connection.remoteAddress, connection),
-      );
-    });
+  Future<void> startServer(ServerCallbacks callbacks) {
+    throw UnsupportedError(
+        'flutter_bluetooth_serial 0.4.0 nexpose pas de socket serveur RFCOMM : '
+        'la réception Android nécessite une implémentation native (voir README).');
   }
 
   @override
-  Future<void> stopServer() async {
-    await _server?.close();
-    _server = null;
-  }
+  Future<void> stopServer() async {}
 }

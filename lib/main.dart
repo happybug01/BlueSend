@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'state/app_state.dart';
 import 'ui/home_shell.dart';
+import 'ui/theme.dart';
 
 void main() {
   runApp(const BlueSendApp());
@@ -18,10 +19,7 @@ class BlueSendApp extends StatelessWidget {
       child: MaterialApp(
         title: 'BlueSend',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB)),
-          useMaterial3: true,
-        ),
+        theme: buildTheme(),
         home: const HomeShell(),
       ),
     );

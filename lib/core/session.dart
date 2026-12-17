@@ -32,13 +32,20 @@ class ReceiveSession {
   final IncomingRequest? Function(Map<String, dynamic> frame) onRequest;
   final OnTransferUpdate onUpdate;
   final bool autoAccept;
+  final Future<Directory> Function() resolveDownloadsDir;
 
   ReceiveSession({
     required this.conn,
     required this.onRequest,
     required this.onUpdate,
     this.autoAccept = false,
-  });
+    Future<Directory> Function()? downloadsDir,
+  }) : resolveDownloadsDir = downloadsDir ?? _defaultDownloadsDir;
+
+  static Future<Directory> _defaultDownloadsDir() async {
+    final dir = await getApplicationDocumentsDirectory();
+    return Directory('${dir.path}/BlueSend');
+  }
 
   Future<void> run() async {
     final hello = await conn.readFrame();
@@ -80,8 +87,7 @@ class ReceiveSession {
       );
       _emit(transfer);
       try {
-        final dir = await getApplicationDocumentsDirectory();
-        final downloads = Directory('${dir.path}/BlueSend');
+        final downloads = await resolveDownloadsDir();
         await downloads.create(recursive: true);
         final safeName = fileName.replaceAll(RegExp(r'[/\\]'), '_');
         final file = File('${downloads.path}/$safeName');
@@ -97,10 +103,11 @@ class ReceiveSession {
         }
         await sink.flush();
         await sink.close();
-        await conn.sendFrame(Protocol.done(id));
-        final ack = await conn.readFrame();
-        transfer.state = ack['type'] == 'ack' ? TransferState.done : TransferState.failed;
+        final doneFrame = await conn.readFrame();
+        transfer.state =
+            doneFrame['type'] == 'done' ? TransferState.done : TransferState.failed;
         _emit(transfer);
+        await conn.sendFrame(Protocol.ack(id));
       } catch (e) {
         transfer.state = TransferState.failed;
         transfer.error = e.toString();

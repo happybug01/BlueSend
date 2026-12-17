@@ -25,6 +25,11 @@ class AppState extends ChangeNotifier {
   String get deviceName =>
       Platform.localHostname.isEmpty ? 'BlueSend' : Platform.localHostname;
 
+  set autoAcceptOn(bool value) {
+    autoAccept = value;
+    notifyListeners();
+  }
+
   void _notify() => notifyListeners();
 
   Future<void> startServer() async {

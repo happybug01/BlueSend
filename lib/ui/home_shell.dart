@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'receive_screen.dart';
-import 'send_screen.dart';
-import 'transfers_screen.dart';
+import 'screens/receive_screen.dart';
+import 'screens/send_screen.dart';
+import 'screens/transfers_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../state/app_state.dart';
+import '../theme.dart';
 import '../widgets/incoming_request_card.dart';
 
 class ReceiveScreen extends StatelessWidget {
@@ -10,56 +11,74 @@ class ReceiveScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
+    final running = state.serverRunning;
     return Scaffold(
-      appBar: AppBar(title: const Text('BlueSend — Recevoir')),
+      appBar: AppBar(title: const Text('Recevoir')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
+          const SizedBox(height: 8),
+          Container(
+            height: 120,
+            width: 120,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: running ? AppColors.primarySoft : const Color(0xFFEDEEF2),
+            ),
+            child: Icon(
+              running ? Icons.bluetooth : Icons.bluetooth_disabled,
+              size: 52,
+              color: running ? AppColors.primary : AppColors.muted,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Center(
+            child: Text(
+              running ? 'Appareil visible' : 'Réception désactivée',
+              style: const TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: Text(
+              running
+                  ? '« ${state.deviceName} » — les appareils BlueSend à proximité peuvent vous envoyer des fichiers.'
+                  : 'Activez la réception pour être visible des appareils BlueSend à proximité.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.muted, height: 1.4),
+            ),
+          ),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: running ? state.stopServer : state.startServer,
+            icon: Icon(running ? Icons.stop_rounded : Icons.play_arrow_rounded),
+            label: Text(running ? 'Arrêter' : 'Activer la réception'),
+          ),
+          const SizedBox(height: 16),
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  Icon(
-                    state.serverRunning ? Icons.bluetooth_connected : Icons.bluetooth_disabled,
-                    size: 56,
-                    color: state.serverRunning ? Colors.blue : Colors.grey,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    state.serverRunning
-                        ? 'Visible en tant que "${state.deviceName}"'
-                        : 'Serveur arrêté',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Les appareils BlueSend à proximité peuvent se connecter et vous envoyer des fichiers.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: state.serverRunning ? state.stopServer : state.startServer,
-                    icon: Icon(state.serverRunning ? Icons.stop : Icons.play_arrow),
-                    label: Text(state.serverRunning ? 'Arrêter' : 'Démarrer la réception'),
-                  ),
-                  SwitchListTile(
-                    title: const Text('Accepter automatiquement'),
-                    value: state.autoAccept,
-                    onChanged: (v) {
-                      state.autoAccept = v;
-                      state.notifyListeners();
-                    },
-                  ),
-                ],
+            child: SwitchListTile(
+              value: state.autoAccept,
+              onChanged: (v) => state.autoAcceptOn = v,
+              title: const Text('Accepter automatiquement',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+              subtitle: const Text(
+                'Sans demander de confirmation',
+                style: TextStyle(color: AppColors.muted, fontSize: 12.5),
               ),
             ),
           ),
           if (state.statusMessage != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(state.statusMessage!, style: const TextStyle(color: Colors.red)),
+              child: Text(
+                state.statusMessage!,
+                style: const TextStyle(color: AppColors.danger, fontSize: 13),
+              ),
             ),
           for (final request in state.pendingRequests.values)
             IncomingRequestCard(request: request),
