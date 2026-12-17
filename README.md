@@ -36,6 +36,26 @@ flutter build macos --release   # nécessite un hôte macOS
 flutter build ios --release     # nécessite un hôte macOS + Xcode
 ```
 
+## Variante Linux (toutes distributions)
+
+Trois variantes sont produites, toutes x86_64 (le cross-compile ARM64 n'est pas supporté
+par Flutter depuis un hôte x86_64) :
+
+- **Portable** : `bluesend-linux-x86_64.tar.gz` — décompresser puis `./install.sh`
+  (installe dans `~/.local` sans root, fonctionne sur Debian, Ubuntu, Fedora, Arch, etc.)
+- **Paquet Debian** : `bluesend_0.1.0_amd64.deb` — `sudo apt install ./bluesend_0.1.0_amd64.deb`
+  (Debian/Ubuntu/Mint et dérivés)
+- **Flatpak** : manifest `packaging/flatpak/dev.bluesend.BlueSend.yml` (toute distribution avec Flatpak)
+
+Dépendances requises : GTK3 et glib, présentes par défaut sur les bureaux Linux modernes.
+
+## Versions minimales
+
+| Plateforme | Minimum |
+|---|---|
+| Android | 9 (API 28) — APKs par architecture : `arm64-v8a`, `armeabi-v7a`, `x86_64` + APK universel |
+| iOS | 15.0 |
+
 ### Android
 
 Les permissions Bluetooth sont déjà dans `android/app/src/main/AndroidManifest.xml`.
