@@ -69,11 +69,15 @@ jobs:
       - run: flutter pub get
       - name: Patch legacy bluetooth plugin for AGP 8
         run: |
-          BG=$(find ~/.pub-cache -path "*flutter_bluetooth_serial*/android/build.gradle" | head -1)
+          set -e
+          BG=$(find /home/runner/.pub-cache -path "*flutter_bluetooth_serial*/android/build.gradle" | head -1)
+          MF=$(find /home/runner/.pub-cache -path "*flutter_bluetooth_serial*/android/src/main/AndroidManifest.xml" | head -1)
+          echo "BG=$BG MF=$MF"
+          test -n "$BG" && test -n "$MF"
           sed -i 's/compileSdkVersion [0-9]*/compileSdkVersion 35/' "$BG"
           sed -i "s/implementation 'androidx.appcompat:appcompat:[^']*'/implementation 'androidx.appcompat:appcompat:1.6.1'/" "$BG"
-          MF=$(find ~/.pub-cache -path "*flutter_bluetooth_serial*/android/src/main/AndroidManifest.xml" | head -1)
           sed -i 's/ package="io.github.edufolly.flutterbluetoothserial"//' "$MF"
+          grep -nE "compileSdkVersion|appcompat" "$BG"
       - run: flutter build apk --release --split-per-abi
       - uses: actions/upload-artifact@v4
         with:
