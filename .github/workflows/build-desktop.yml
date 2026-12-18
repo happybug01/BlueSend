@@ -67,6 +67,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: flutter pub get
+      - name: Patch legacy bluetooth plugin for AGP 8
+        run: |
+          BG=$(find ~/.pub-cache -path "*flutter_bluetooth_serial*/android/build.gradle" | head -1)
+          sed -i 's/compileSdkVersion [0-9]*/compileSdkVersion 35/' "$BG"
+          sed -i "s/implementation 'androidx.appcompat:appcompat:[^']*'/implementation 'androidx.appcompat:appcompat:1.6.1'/" "$BG"
+          MF=$(find ~/.pub-cache -path "*flutter_bluetooth_serial*/android/src/main/AndroidManifest.xml" | head -1)
+          sed -i 's/ package="io.github.edufolly.flutterbluetoothserial"//' "$MF"
       - run: flutter build apk --release --split-per-abi
       - uses: actions/upload-artifact@v4
         with:
