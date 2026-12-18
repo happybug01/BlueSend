@@ -1,0 +1,23 @@
+app-id: dev.bluesend.BlueSend
+runtime: org.gnome.Platform
+runtime-version: '45'
+sdk: org.gnome.Sdk
+command: bluesend
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --device=dri
+  - --share=network
+  - --filesystem=home
+modules:
+  - name: bluesend
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 -t /app/bin bluesend-linux-x86_64/bluesend
+      - cp -r bluesend-linux-x86_64/lib /app/lib
+      - cp -r bluesend-linux-x86_64/data /app/data
+      - install -Dm644 bluesend-linux-x86_64/bluesend.png /app/share/icons/hicolor/512x512/apps/bluesend.png
+      - install -Dm644 bluesend-linux-x86_64/bluesend.desktop /app/share/applications/bluesend.desktop
+    sources:
+      - type: archive
+        path: ../../dist/bluesend-linux-x86_64.tar.gz

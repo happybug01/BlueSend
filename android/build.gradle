@@ -1,0 +1,37 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
+
+subprojects {
+    plugins.withId("com.android.library") {
+        if (project.android.namespace == null) {
+            project.android.namespace = "io.github.edufolly.flutterbluetoothserial"
+        }
+        project.android.compileSdk = 35
+    }
+}
+
+subprojects {
+    project.configurations.all {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'androidx.appcompat' && details.requested.name.startsWith('appcompat')) {
+                details.useVersion '1.6.1'
+            }
+        }
+    }
+}

@@ -1,0 +1,24 @@
+name: bluesend
+description: Transfert de fichiers entre appareils a proximity, par Bluetooth (inspire de LocalSend).
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  async: ^2.11.0
+  provider: ^6.1.2
+  file_picker: ^8.0.6
+  path_provider: ^2.1.3
+  flutter_bluetooth_serial: ^0.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
