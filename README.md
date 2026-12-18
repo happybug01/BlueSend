@@ -38,13 +38,17 @@ flutter build ios --release     # nécessite un hôte macOS + Xcode
 
 ## Variante Linux (toutes distributions)
 
-Trois variantes sont produites, toutes x86_64 (le cross-compile ARM64 n'est pas supporté
+Quatre variantes sont produites, toutes x86_64 (le cross-compile ARM64 n'est pas supporté
 par Flutter depuis un hôte x86_64) :
 
+- **AppImage** : `bluesend-v0.1.0-x86_64.AppImage` — universel : télécharger, `chmod +x`, exécuter
+  (fonctionne sur la quasi-totalité des distributions, aucun système de paquets requis)
 - **Portable** : `bluesend-linux-x86_64.tar.gz` — décompresser puis `./install.sh`
   (installe dans `~/.local` sans root, fonctionne sur Debian, Ubuntu, Fedora, Arch, etc.)
 - **Paquet Debian** : `bluesend_0.1.0_amd64.deb` — `sudo apt install ./bluesend_0.1.0_amd64.deb`
   (Debian/Ubuntu/Mint et dérivés)
+- **Paquet RPM** : `bluesend-0.1.0-1.x86_64.rpm` — `sudo dnf install ./bluesend-0.1.0-1.x86_64.rpm`
+  (Fedora/openSUSE/RHEL et dérivés)
 - **Flatpak** : manifest `packaging/flatpak/dev.bluesend.BlueSend.yml` (toute distribution avec Flatpak)
 
 Dépendances requises : GTK3 et glib, présentes par défaut sur les bureaux Linux modernes.
@@ -55,6 +59,9 @@ Dépendances requises : GTK3 et glib, présentes par défaut sur les bureaux Lin
 |---|---|
 | Android | 9 (API 28) — APKs par architecture : `arm64-v8a`, `armeabi-v7a`, `x86_64` + APK universel |
 | iOS | 15.0 |
+| Linux | Toute distribution avec GTK3 (deb, rpm, AppImage, portable, Flatpak) |
+| Windows | Installateur : `packaging/windows/bluesend.iss` (Inno Setup, à compiler sur un hôte Windows) |
+| macOS | `.dmg` : `packaging/macos/README.md` (à compiler sur un hôte macOS) |
 
 ### Android
 
